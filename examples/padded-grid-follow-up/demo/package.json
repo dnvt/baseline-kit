@@ -1,0 +1,24 @@
+{
+  "name": "padded-grid-follow-up-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun server.mjs",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "playwright test --config playwright.config.ts",
+    "measure:playground": "node measure-live-playground.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "26.6.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.63.0",
+    "typescript": "6.0.2"
+  },
+  "dependencies": {
+    "baseline-kit": "7.3.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

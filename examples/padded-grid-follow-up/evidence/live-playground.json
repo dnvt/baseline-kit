@@ -1,0 +1,421 @@
+{
+  "capturedAt": "2026-12-08T02:00:57.026Z",
+  "url": "https://dnvt.me/baseline-kit",
+  "method": "A zero-size inline baseline marker is placed at an interior word boundary per rendered line. Each marker is removed immediately. All nonspace glyph vertical positions and the paragraph outer bounds are compared with the untouched specimen while the marker is present.",
+  "coordinateSystem": "CSS pixels, downward from the top of .bk-demo__render. Grid phase is baselineY modulo the 8px stage base.",
+  "badgeScope": "The live badge counts the last baseline of each of the six specimens.",
+  "browserGeometryAgrees": true,
+  "comparisonWithEarlierReview": "At 25px, the line phases and the unchanged badge reproduce the earlier review.",
+  "observed": [
+    {
+      "browser": "chromium",
+      "version": "153.0.8010.12",
+      "httpStatus": 200,
+      "cases": [
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844,
+            "devicePixelRatio": 1
+          },
+          "controls": {
+            "selected": "P",
+            "base": 8,
+            "trim": "cap",
+            "padding": "auto",
+            "syncLineHeight": false,
+            "lineHeight": 24,
+            "gridVisible": true
+          },
+          "font": {
+            "status": "loaded",
+            "interAvailable": true,
+            "family": "Inter, \"Inter Fallback\", -apple-system, \"system-ui\", system-ui, sans-serif",
+            "size": "17px",
+            "weight": "400"
+          },
+          "computed": {
+            "lineHeight": "24px",
+            "trim": "trim-both",
+            "edge": "cap alphabetic",
+            "textBoxSupported": true,
+            "boxState": "measured"
+          },
+          "stageOriginDocumentY": 1432,
+          "gridOriginDocumentY": -616,
+          "box": {
+            "start": 200,
+            "end": 352,
+            "height": 152,
+            "width": 318
+          },
+          "lines": [
+            {
+              "line": 1,
+              "baselineY": 224,
+              "baselineDocumentY": 1656,
+              "glyphTopY": 208,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 2,
+              "baselineY": 248,
+              "baselineDocumentY": 1680,
+              "glyphTopY": 232,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 3,
+              "baselineY": 272,
+              "baselineDocumentY": 1704,
+              "glyphTopY": 256,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 4,
+              "baselineY": 296,
+              "baselineDocumentY": 1728,
+              "glyphTopY": 280,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 5,
+              "baselineY": 320,
+              "baselineDocumentY": 1752,
+              "glyphTopY": 304,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 6,
+              "baselineY": 344,
+              "baselineDocumentY": 1776,
+              "glyphTopY": 328,
+              "phase": 0,
+              "nearestGridDistance": 0
+            }
+          ],
+          "advances": [
+            24,
+            24,
+            24,
+            24,
+            24
+          ],
+          "wrapPreserved": true,
+          "badge": "6 of 6 baselines on grid",
+          "paragraphReadout": "P · 132.38 → 152px (+19.63)\nbaseline on grid",
+          "stableAnimationFrames": 12
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844,
+            "devicePixelRatio": 1
+          },
+          "controls": {
+            "selected": "P",
+            "base": 8,
+            "trim": "cap",
+            "padding": "auto",
+            "syncLineHeight": false,
+            "lineHeight": 25,
+            "gridVisible": true
+          },
+          "font": {
+            "status": "loaded",
+            "interAvailable": true,
+            "family": "Inter, \"Inter Fallback\", -apple-system, \"system-ui\", system-ui, sans-serif",
+            "size": "17px",
+            "weight": "400"
+          },
+          "computed": {
+            "lineHeight": "25px",
+            "trim": "trim-both",
+            "edge": "cap alphabetic",
+            "textBoxSupported": true,
+            "boxState": "measured"
+          },
+          "stageOriginDocumentY": 1432,
+          "gridOriginDocumentY": -616,
+          "box": {
+            "start": 200,
+            "end": 352,
+            "height": 152,
+            "width": 318
+          },
+          "lines": [
+            {
+              "line": 1,
+              "baselineY": 219,
+              "baselineDocumentY": 1651,
+              "glyphTopY": 203,
+              "phase": 3,
+              "nearestGridDistance": 3
+            },
+            {
+              "line": 2,
+              "baselineY": 244,
+              "baselineDocumentY": 1676,
+              "glyphTopY": 228,
+              "phase": 4,
+              "nearestGridDistance": 4
+            },
+            {
+              "line": 3,
+              "baselineY": 269,
+              "baselineDocumentY": 1701,
+              "glyphTopY": 253,
+              "phase": 5,
+              "nearestGridDistance": 3
+            },
+            {
+              "line": 4,
+              "baselineY": 294,
+              "baselineDocumentY": 1726,
+              "glyphTopY": 278,
+              "phase": 6,
+              "nearestGridDistance": 2
+            },
+            {
+              "line": 5,
+              "baselineY": 319,
+              "baselineDocumentY": 1751,
+              "glyphTopY": 303,
+              "phase": 7,
+              "nearestGridDistance": 1
+            },
+            {
+              "line": 6,
+              "baselineY": 344,
+              "baselineDocumentY": 1776,
+              "glyphTopY": 328,
+              "phase": 0,
+              "nearestGridDistance": 0
+            }
+          ],
+          "advances": [
+            25,
+            25,
+            25,
+            25,
+            25
+          ],
+          "wrapPreserved": true,
+          "badge": "6 of 6 baselines on grid",
+          "paragraphReadout": "P · 137.38 → 152px (+14.63)\nbaseline on grid",
+          "stableAnimationFrames": 12
+        }
+      ]
+    },
+    {
+      "browser": "webkit",
+      "version": "26.6",
+      "httpStatus": 200,
+      "cases": [
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844,
+            "devicePixelRatio": 1
+          },
+          "controls": {
+            "selected": "P",
+            "base": 8,
+            "trim": "cap",
+            "padding": "auto",
+            "syncLineHeight": false,
+            "lineHeight": 24,
+            "gridVisible": true
+          },
+          "font": {
+            "status": "loaded",
+            "interAvailable": true,
+            "family": "Inter, Inter Fallback, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+            "size": "17px",
+            "weight": "400"
+          },
+          "computed": {
+            "lineHeight": "24px",
+            "trim": "trim-both",
+            "edge": "cap alphabetic",
+            "textBoxSupported": true,
+            "boxState": "measured"
+          },
+          "stageOriginDocumentY": 1432,
+          "gridOriginDocumentY": -616,
+          "box": {
+            "start": 200,
+            "end": 352,
+            "height": 152,
+            "width": 318
+          },
+          "lines": [
+            {
+              "line": 1,
+              "baselineY": 224,
+              "baselineDocumentY": 1656,
+              "glyphTopY": 207.546875,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 2,
+              "baselineY": 248,
+              "baselineDocumentY": 1680,
+              "glyphTopY": 231.53125,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 3,
+              "baselineY": 272,
+              "baselineDocumentY": 1704,
+              "glyphTopY": 255.53125,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 4,
+              "baselineY": 296,
+              "baselineDocumentY": 1728,
+              "glyphTopY": 279.53125,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 5,
+              "baselineY": 320,
+              "baselineDocumentY": 1752,
+              "glyphTopY": 303.53125,
+              "phase": 0,
+              "nearestGridDistance": 0
+            },
+            {
+              "line": 6,
+              "baselineY": 344,
+              "baselineDocumentY": 1776,
+              "glyphTopY": 327.53125,
+              "phase": 0,
+              "nearestGridDistance": 0
+            }
+          ],
+          "advances": [
+            24,
+            24,
+            24,
+            24,
+            24
+          ],
+          "wrapPreserved": true,
+          "badge": "6 of 6 baselines on grid",
+          "paragraphReadout": "P · 132.36 → 152px (+19.64)\nbaseline on grid",
+          "stableAnimationFrames": 12
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844,
+            "devicePixelRatio": 1
+          },
+          "controls": {
+            "selected": "P",
+            "base": 8,
+            "trim": "cap",
+            "padding": "auto",
+            "syncLineHeight": false,
+            "lineHeight": 25,
+            "gridVisible": true
+          },
+          "font": {
+            "status": "loaded",
+            "interAvailable": true,
+            "family": "Inter, Inter Fallback, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+            "size": "17px",
+            "weight": "400"
+          },
+          "computed": {
+            "lineHeight": "25px",
+            "trim": "trim-both",
+            "edge": "cap alphabetic",
+            "textBoxSupported": true,
+            "boxState": "measured"
+          },
+          "stageOriginDocumentY": 1432,
+          "gridOriginDocumentY": -616,
+          "box": {
+            "start": 200,
+            "end": 352,
+            "height": 152,
+            "width": 318
+          },
+          "lines": [
+            {
+              "line": 1,
+              "baselineY": 219,
+              "baselineDocumentY": 1651,
+              "glyphTopY": 202.546875,
+              "phase": 3,
+              "nearestGridDistance": 3
+            },
+            {
+              "line": 2,
+              "baselineY": 244,
+              "baselineDocumentY": 1676,
+              "glyphTopY": 227.53125,
+              "phase": 4,
+              "nearestGridDistance": 4
+            },
+            {
+              "line": 3,
+              "baselineY": 269,
+              "baselineDocumentY": 1701,
+              "glyphTopY": 252.53125,
+              "phase": 5,
+              "nearestGridDistance": 3
+            },
+            {
+              "line": 4,
+              "baselineY": 294,
+              "baselineDocumentY": 1726,
+              "glyphTopY": 277.53125,
+              "phase": 6,
+              "nearestGridDistance": 2
+            },
+            {
+              "line": 5,
+              "baselineY": 319,
+              "baselineDocumentY": 1751,
+              "glyphTopY": 302.53125,
+              "phase": 7,
+              "nearestGridDistance": 1
+            },
+            {
+              "line": 6,
+              "baselineY": 344,
+              "baselineDocumentY": 1776,
+              "glyphTopY": 327.53125,
+              "phase": 0,
+              "nearestGridDistance": 0
+            }
+          ],
+          "advances": [
+            25,
+            25,
+            25,
+            25,
+            25
+          ],
+          "wrapPreserved": true,
+          "badge": "6 of 6 baselines on grid",
+          "paragraphReadout": "P · 137.36 → 152px (+14.64)\nbaseline on grid",
+          "stableAnimationFrames": 12
+        }
+      ]
+    }
+  ]
+}
