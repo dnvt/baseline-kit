@@ -84,23 +84,35 @@ the [server example](https://github.com/dnvt/baseline-kit/blob/main/tests/browse
 
 ## Keeping text on the grid
 
-- **Wrap text in `Box`** with `snapping="height"` and `snapEdge="top"`: the
-  correction goes above the text, so its baseline lands on a grid line when
-  the Box starts on one and its bottom padding is a multiple of the base.
+- **Wrap text in `Box`** with `snapping="height"` and `snapEdge="top"`. Start
+  the Box on a grid line and trim the text’s end to the alphabetic baseline.
+  The snap adds space above the text and rounds the Box’s outer height up to
+  whole rows. The distance from the last baseline to the box’s bottom edge
+  must also be a whole number of rows. It includes padding, border, and any
+  intervening content margin. On an 8px grid, 7px of bottom padding and a 1px
+  bottom border give one row below the last baseline.
 - **Keep the text a direct child of the Box.** `text-box-trim` doesn't
   inherit, so text nested deeper needs `text-box-trim: trim-both` itself; its
   edge (`text-box-edge`) inherits.
 - **Trim to cap height** with `--bk-text-box-edge: cap alphabetic` on a Box
   or an ancestor; the default is `ex alphabetic`.
-- **Give `line-height` in multiples of the base** (`24px` on an 8px base) so
-  every line of a paragraph stays on the grid, and space stacked Boxes with
-  margins that are multiples of the base.
+- **Give `line-height` in multiples of the base**, such as `24px` on an 8px
+  base. With the last baseline aligned, all lines align when the rendered
+  baselines are whole rows apart. Tall inline content can enlarge a line box
+  and change that interval. Keep the margin or gap between Boxes in whole
+  rows so the next Box starts on a grid line.
 - **Follow the reader's text size** with a rem base: `Config base="0.5rem"`
   makes the grid half the root font size, and `line-height: 1.5rem` keeps
   lines on it. The server renders it at 16px; the client switches to the live
   size.
 - **Let Boxes size from their content.** They re-snap whenever it changes; a
   fixed `height` can't grow with larger text.
+- **Keep measured Boxes clear of size-changing CSS transforms.** A transform
+  such as `scale()` on the Box or an ancestor changes the rectangle that
+  Baseline Kit measures. It applies the correction in layout pixels, so the
+  resulting height and baseline can miss the grid. Baseline Kit accounts for
+  the CSS `zoom` property when normalizing this measurement. Browser page zoom
+  is a separate setting.
 
 `Box` snapping modes: `clamp` (default) keeps block padding under one base and
 corrects the bottom; `height` keeps your padding and rounds the height up;
