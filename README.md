@@ -81,6 +81,7 @@ export const stylesHref = await assetServer.getHref(
 For server rendering, import `renderToStream` from `baseline-kit/remix/server`
 instead of `remix/component/server`, so `Config` reaches client entries (see
 the [server example](https://github.com/dnvt/baseline-kit/blob/main/tests/browser/remix-ssr.ts)).
+It supports `@remix-run/component` 1.0–1.1 and 1.4 or a later 1.x; on 1.2–1.3 it asks you to update.
 
 ## Keeping text on the grid
 
