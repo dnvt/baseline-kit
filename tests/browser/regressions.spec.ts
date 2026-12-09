@@ -1,5 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { LIVE_SCOPES } from './baseline-rows'
+import {
+  trackWindowListeners,
+  type WindowListenerTracker,
+} from './window-listener-tracker'
 
 const dimensionCases = [
   { id: 'width-omitted', axis: 'width' },
@@ -206,14 +210,19 @@ async function captureAlignedPaintPair(
 }
 
 async function installNativeLifecycleProbe(page: Page) {
-  await page.addInitScript(() => {
+  // The init script runs in the page, so it rebuilds the listener tracker
+  // from its source; tests/browser/window-listener-tracker.test.ts covers it.
+  await page.addInitScript((trackerSource: string) => {
+    const track = new Function(
+      `return (${trackerSource})`
+    )() as typeof trackWindowListeners
     const probe = {
       resizeActive: 0,
       intersectionActive: 0,
-      windowListeners: new Map<
-        string,
-        Set<EventListenerOrEventListenerObject>
-      >(),
+      // Remix removes some listeners through an AbortSignal (WebKit's scroll
+      // resync after navigation, component 1.1+); the tracker counts those
+      // as removed once their signal aborts.
+      windowListeners: track(window, ['scroll', 'resize']),
       callbacksAfterDisconnect: 0,
     }
     const resizeRecords = new WeakMap<object, { disconnected: boolean }>()
@@ -277,37 +286,7 @@ async function installNativeLifecycleProbe(page: Page) {
         }
       } as typeof IntersectionObserver
     }
-
-    const eventTypes = new Set(['scroll', 'resize'])
-    const captureOf = (
-      options: boolean | AddEventListenerOptions | undefined
-    ) => (typeof options === 'boolean' ? options : Boolean(options?.capture))
-    const listenerKey = (
-      type: string,
-      options: boolean | AddEventListenerOptions | undefined
-    ) => `${type}:${captureOf(options)}`
-    const originalAddEventListener = window.addEventListener.bind(window)
-    const originalRemoveEventListener = window.removeEventListener.bind(window)
-
-    window.addEventListener = ((type, listener, options) => {
-      if (listener && eventTypes.has(type)) {
-        const key = listenerKey(type, options)
-        const listeners =
-          probe.windowListeners.get(key) ??
-          new Set<EventListenerOrEventListenerObject>()
-        listeners.add(listener)
-        probe.windowListeners.set(key, listeners)
-      }
-      return originalAddEventListener(type, listener, options)
-    }) as typeof window.addEventListener
-
-    window.removeEventListener = ((type, listener, options) => {
-      if (listener && eventTypes.has(type)) {
-        probe.windowListeners.get(listenerKey(type, options))?.delete(listener)
-      }
-      return originalRemoveEventListener(type, listener, options)
-    }) as typeof window.removeEventListener
-  })
+  }, trackWindowListeners.toString())
 }
 
 async function readNativeLifecycleProbe(page: Page) {
@@ -317,7 +296,7 @@ async function readNativeLifecycleProbe(page: Page) {
         __baselineNativeLifecycleProbe: {
           resizeActive: number
           intersectionActive: number
-          windowListeners: Map<string, Set<unknown>>
+          windowListeners: WindowListenerTracker
           callbacksAfterDisconnect: number
         }
       }
@@ -325,13 +304,27 @@ async function readNativeLifecycleProbe(page: Page) {
     return {
       resizeActive: probe.resizeActive,
       intersectionActive: probe.intersectionActive,
-      windowListeners: [...probe.windowListeners.values()].reduce(
-        (total, listeners) => total + listeners.size,
-        0
-      ),
+      windowListeners: probe.windowListeners.count(),
       callbacksAfterDisconnect: probe.callbacksAfterDisconnect,
     }
   })
+}
+
+/** Waits until no tracked window listener is still held by a live signal. */
+async function waitForTransientWindowListeners(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (
+          window as unknown as {
+            __baselineNativeLifecycleProbe: {
+              windowListeners: WindowListenerTracker
+            }
+          }
+        ).__baselineNativeLifecycleProbe.windowListeners.pending()
+      )
+    )
+    .toBe(0)
 }
 
 async function waitForAnimationFrames(page: Page) {
@@ -2758,6 +2751,9 @@ test.describe('native Remix adapter', () => {
     await expect
       .poll(() => page.evaluate(() => location.pathname))
       .toBe('/remix-lifecycle-b')
+    // Remix holds a WebKit scroll listener for a moment after a navigation
+    // (component 1.1+) and releases it through its signal; snapshot after it.
+    await waitForTransientWindowListeners(page)
     const afterNavigation = await readNativeLifecycleProbe(page)
     expect(afterNavigation.resizeActive).toBeGreaterThan(baseline.resizeActive)
 
