@@ -1,0 +1,72 @@
+name: Signal CI failure
+
+# When a listed workflow fails on main, file one issue for it, labelled agent-filed,
+# whose first line is `maestro-signal: ci-main:<name>` (the line Maestro's harness inbox
+# dedupes on). A later failure comments on that issue instead of filing another, and a
+# later success of the same workflow on main closes it. Ported from
+# Prosody-Studio/maestro#313. Fixes are made by a person: the issue is not labelled
+# agent-ready. Plain Bash and gh; it needs the agent-filed label.
+on:
+  workflow_run:
+    workflows: [Test, Browser drift, Signal test]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: signal-ci-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  signal:
+    # Only runs of this repo's own main: a pull request whose head branch is called main
+    # (from a fork, or into another branch) must neither file nor close the issue. A cancelled
+    # or skipped run says nothing about main.
+    if: >-
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(fromJSON('["success", "failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: File, update or close this workflow's issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # Act only on a run of main's current head, so a re-run of an older commit can't
+          # close the issue while main still fails, or file one while main is green.
+          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$SHA" != "$head" ]; then
+            echo "$NAME ran on $SHA, but main is at $head; nothing to do."
+            exit 0
+          fi
+          signal="maestro-signal: ci-main:${NAME// /-}"
+          number=$(gh issue list --state open --label agent-filed --limit 500 --json number,body |
+            jq -r --arg s "$signal" '[.[] | select((.body | split("\n") | .[0] | rtrimstr("\r")) == $s)][0].number // empty')
+          if [ "$CONCLUSION" = success ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --reason completed --comment "$NAME passed on main at $SHA: $RUN_URL"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue comment "$number" --body "$NAME failed again on main at $SHA: $RUN_URL"
+          else
+            gh issue create --title "CI failing on main: $NAME" --label agent-filed --body-file - <<EOF
+          $signal
+
+          The \`$NAME\` workflow failed on main.
+
+          - Run: $RUN_URL
+          - Commit: $SHA
+
+          Filed by the Signal CI failure workflow. A later failure comments here; a later success of this workflow on main closes it.
+          EOF
+          fi
