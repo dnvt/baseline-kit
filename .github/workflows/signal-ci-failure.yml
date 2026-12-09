@@ -8,7 +8,7 @@ name: Signal CI failure
 # agent-ready. Plain Bash and gh; it needs the agent-filed label.
 on:
   workflow_run:
-    workflows: [Test, Browser drift, Signal test]
+    workflows: [Test, Browser drift]
     types: [completed]
     branches: [main]
 
