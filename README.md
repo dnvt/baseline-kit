@@ -99,8 +99,10 @@ the [server example](https://github.com/dnvt/baseline-kit/blob/main/tests/browse
 - **Give `line-height` in multiples of the base**, such as `24px` on an 8px
   base. With the last baseline aligned, all lines align when the rendered
   baselines are whole rows apart. Tall inline content can enlarge a line box
-  and change that interval. Keep the margin or gap between Boxes in whole
-  rows so the next Box starts on a grid line.
+  and change that interval, and so can a run that is no taller but sits
+  higher or lower: another font's metrics, a `vertical-align` such as `super`
+  or `middle`, or a mix of sizes. Keep the margin or gap between Boxes in
+  whole rows so the next Box starts on a grid line.
 - **Follow the reader's text size** with a rem base: `Config base="0.5rem"`
   makes the grid half the root font size, and `line-height: 1.5rem` keeps
   lines on it. The server renders it at 16px; the client switches to the live
