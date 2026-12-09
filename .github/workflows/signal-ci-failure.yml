@@ -44,8 +44,10 @@ jobs:
           set -euo pipefail
           # Act only on a run of main's current head, so a re-run of an older commit can't
           # close the issue while main still fails, or file one while main is green.
+          # Browser drift is exempt: it fails on browser releases, not commits, and a
+          # commit landing during its long run must not drop that week's result.
           head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
-          if [ "$SHA" != "$head" ]; then
+          if [ "$NAME" != "Browser drift" ] && [ "$SHA" != "$head" ]; then
             echo "$NAME ran on $SHA, but main is at $head; nothing to do."
             exit 0
           fi
