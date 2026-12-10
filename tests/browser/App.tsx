@@ -37,6 +37,7 @@ import {
   rowWords,
   type RowNode,
 } from './baseline-rows'
+import { ReadmeClaimsFixture } from './readme-claims'
 import {
   createElement,
   Fragment,
@@ -668,6 +669,7 @@ export function App({ search = '' }: { search?: string }) {
       {params.has('spacers') && <SpacerStringsFixture />}
       {params.has('guides') && <GuideStringsFixture />}
       {params.has('rows') && <RowsFixture />}
+      {params.has('claims') && <ReadmeClaimsFixture />}
       {remGrid && (
         <>
           <RemGridFixture base="0.5rem" />
