@@ -1,0 +1,73 @@
+name: Browser drift
+
+# Weekly, the browser suite (README claims included) runs against the latest
+# Playwright and the browser builds it ships, without committing the bump, so a
+# browser release that breaks a documented behaviour fails here even when the
+# repo hasn't changed. A failure on main files one issue through Signal CI
+# failure. WebKit here is Playwright's Linux build, not Safari, so Safari drift
+# is only approximated. Plan 2026-12-09-docs-as-tests, slice 3.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-drift-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    name: Latest browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          bun-version: '1.3.12'
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Note the committed Playwright version
+        run: echo "COMMITTED_PLAYWRIGHT=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Use the latest Playwright (not committed)
+        run: bun add --dev @playwright/test@latest
+
+      - name: Install Browser Engines
+        run: bunx playwright install --with-deps chromium firefox webkit
+
+      - name: Record versions
+        run: |
+          node --input-type=module <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import { chromium, firefox, webkit } from '@playwright/test'
+          import { createRequire } from 'node:module'
+          const require = createRequire(import.meta.url)
+          const { version } = require('@playwright/test/package.json')
+          const committed = process.env.COMMITTED_PLAYWRIGHT
+          console.log('## Browser drift\n')
+          console.log(`Playwright ${version} (committed: ${committed}).\n`)
+          console.log('| Engine | Version |\n| --- | --- |')
+          for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+            const browser = await type.launch()
+            console.log(`| ${name} | ${browser.version()} |`)
+            await browser.close()
+          }
+          console.log('\nWebKit is Playwright\'s Linux build, not Safari.')
+          EOF
+
+      - name: Run Browser Regression Tests
+        run: bun run test:browser:repeat
