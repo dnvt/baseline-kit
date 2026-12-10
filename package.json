@@ -14,6 +14,7 @@
     "test:react-core": "vitest run --exclude \"tests/remix/**\"",
     "test:browser": "playwright test",
     "test:browser:repeat": "node scripts/repeat-browser-gate.js",
+    "test:readme-claims": "node scripts/check-readme-claims.js && playwright test tests/browser/readme-claims.spec.ts",
     "test:integration:remix": "node scripts/test-remix-package.js",
     "typecheck": "tsc --noEmit",
     "verify:integration": "bun run typecheck && bun run lint:check && bun run test:unit && bun run build && bun run check:api && bun run test:integration:remix && bun run test:browser:repeat",
