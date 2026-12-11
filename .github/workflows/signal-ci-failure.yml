@@ -4,7 +4,7 @@ name: Signal CI failure
 # whose first line is `maestro-signal: ci-main:<name>` (the line Maestro's harness inbox
 # dedupes on). A later failure comments on that issue instead of filing another, and a
 # later success of the same workflow on main closes it. Ported from
-# Prosody-Studio/maestro#313. Fixes are made by a person: the issue is not labelled
+# dnvt/maestro#313. Fixes are made by a person: the issue is not labelled
 # agent-ready. Plain Bash and gh; it needs the agent-filed label.
 on:
   workflow_run:
