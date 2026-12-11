@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { describe, expect, it, vi } from 'vitest'
 import {
   clientEntry,
@@ -19,6 +20,19 @@ import {
   renderToStream as upstreamRenderToStream,
   renderToString as upstreamRenderToString,
 } from 'remix/component/server'
+import { serverPathForVersion } from '@baseline-kit/remix/server-compat'
+
+// The entry takes a path per installed @remix-run/component line: it patches
+// 1.0–1.1 and re-exports Remix's own renderer from 1.4. These tests run on the
+// dev dependency's line; the packed fixture (scripts/test-remix-package.js)
+// proves both lines on pinned versions.
+const requireFromRemix = createRequire(
+  createRequire(import.meta.url).resolve('remix/package.json')
+)
+const componentVersion = (
+  requireFromRemix('@remix-run/component/package.json') as { version: string }
+).version
+const serverPath = serverPathForVersion(componentVersion)
 
 describe('Remix server entry', () => {
   it('defaults old Config snapshots without domDiagnostics to false', async () => {
@@ -78,20 +92,37 @@ describe('Remix server entry', () => {
       /<script type="application\/json" id="rmx-data">(.*?)<\/script>/s
     )?.[1]
     expect(json).toBeDefined()
+    type Child = { $rmxEntry?: string; props: Record<string, unknown> }
     const entries = Object.values(JSON.parse(json!).h) as Array<{
       exportName: string
-      props: { children: Array<{ props: Record<string, unknown> }> }
+      props: { children: Child[] }
     }>
     const entry = entries.find((entry) => entry.exportName === 'Forwarder')!
-    expect(
-      entry.props.children.map(({ props }) => [
+    // 1.0–1.1 flatten each Spacer into its host element; from 1.4 each is a
+    // client entry of its own, carrying its Config snapshot. Either way the
+    // nested Config's scope reaches the first child and the outer one the
+    // second.
+    const scope = ({ $rmxEntry, props }: Child) => {
+      if ($rmxEntry) {
+        const config = props.__baselineConfig as ConfigSchema
+        return [config.base, config.spacer.colors.line]
+      }
+      return [
         props['data-height'],
         (props.style as Record<string, unknown>)['--bksp-cl'],
-      ])
-    ).toEqual([
-      ['16px', 'blue'],
-      ['12px', 'red'],
-    ])
+      ]
+    }
+    expect(entry.props.children.map(scope)).toEqual(
+      serverPath === 'stock'
+        ? [
+            [4, 'blue'],
+            [12, 'red'],
+          ]
+        : [
+            ['16px', 'blue'],
+            ['12px', 'red'],
+          ]
+    )
   })
 
   it('keeps upstream Frame identity and the compatibility ImportMap identity', async () => {
@@ -114,11 +145,23 @@ describe('Remix server entry', () => {
     expect(html).toContain('Frame resolved')
   })
 
-  it('keeps Remix component identities while isolating its server adapter', () => {
-    expect(ImportMap).not.toBe(upstreamImportMap)
-    expect(renderToStream).not.toBe(upstreamRenderToStream)
-    expect(renderToString).not.toBe(upstreamRenderToString)
-  })
+  it.runIf(serverPath === 'patch')(
+    'keeps Remix component identities while isolating its server adapter',
+    () => {
+      expect(ImportMap).not.toBe(upstreamImportMap)
+      expect(renderToStream).not.toBe(upstreamRenderToStream)
+      expect(renderToString).not.toBe(upstreamRenderToString)
+    }
+  )
+
+  it.runIf(serverPath === 'stock')(
+    "re-exports Remix's own renderer where it keeps parent handles",
+    () => {
+      expect(ImportMap).toBe(upstreamImportMap)
+      expect(renderToStream).toBe(upstreamRenderToStream)
+      expect(renderToString).toBe(upstreamRenderToString)
+    }
+  )
 
   async function importServerWithSource(transform: (source: string) => string) {
     vi.doMock('node:fs/promises', async () => {
@@ -139,30 +182,37 @@ describe('Remix server entry', () => {
     }
   }
 
-  it('still patches when an unrelated part of the server source changes', async () => {
+  it('still loads when an unrelated part of the server source changes', async () => {
     const server = await importServerWithSource(
       (source) => `${source}\n// unrelated patch-release change\n`
     )
     expect(typeof server.renderToString).toBe('function')
   })
 
-  it('fails closed if the boundary moves out of the replacer scope', async () => {
-    const anchor = [
-      '            vnode._handle = handle;',
-      '            let [renderedNode] = handle.render(props);',
-      '            return unwrapNode(renderedNode);',
-    ].join('\n')
-    await expect(
-      importServerWithSource(
-        (source) =>
-          `${source.replace(anchor, anchor.replace('handle;', 'handle ;'))}\nfunction moved(vnode, handle, props) {\n${anchor}\n}\n`
-      )
-    ).rejects.toThrow('could not locate the Remix serialization boundary')
-  })
+  it.runIf(serverPath === 'patch')(
+    'fails closed if the boundary moves out of the replacer scope',
+    async () => {
+      const anchor = [
+        '            vnode._handle = handle;',
+        '            let [renderedNode] = handle.render(props);',
+        '            return unwrapNode(renderedNode);',
+      ].join('\n')
+      await expect(
+        importServerWithSource(
+          (source) =>
+            `${source.replace(anchor, anchor.replace('handle;', 'handle ;'))}\nfunction moved(vnode, handle, props) {\n${anchor}\n}\n`
+        )
+      ).rejects.toThrow('could not locate the Remix serialization boundary')
+    }
+  )
 
-  it('fails closed if the patched boundary is missing', async () => {
+  it('fails closed if the code its path relies on is missing', async () => {
     await expect(
       importServerWithSource(() => 'modified source')
-    ).rejects.toThrow('could not locate the Remix serialization boundary')
+    ).rejects.toThrow(
+      serverPath === 'stock'
+        ? 'to keep parent handles while serializing client-entry props, and could not find that code'
+        : 'could not locate the Remix serialization boundary'
+    )
   })
 })
