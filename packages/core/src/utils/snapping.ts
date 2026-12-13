@@ -199,6 +199,17 @@ export interface SnapMeasurement {
   scaled?: boolean
 }
 
+// A height floor can absorb some of a padding change. If the host moves
+// further than the padding or in the opposite direction, content changed too.
+function followsPadding(previous: SnapMeasured, current: SnapMeasured) {
+  const heightDelta = current.height - previous.height
+  const paddingDelta =
+    current.top + current.bottom - (previous.top + previous.bottom)
+  return heightDelta > 0
+    ? paddingDelta >= heightDelta - SNAP_EPSILON
+    : paddingDelta <= heightDelta + SNAP_EPSILON
+}
+
 /**
  * Snap state after a measurement, shared by the React and Remix entries.
  * It snaps on the first measurement and whenever the inputs change, and
@@ -271,14 +282,15 @@ export function nextSnap(
   // stretched flex or grid item) bounces: each correction brings back the
   // measurement from two snaps ago, height and padding alike. Then add to the
   // rendered padding instead, which only moves the height toward the next
-  // grid line. (Content that changes back arrives with a different padding,
-  // or already on the grid, where adding changes nothing.)
+  // grid line.
   const earlier = prev.earlier
   if (
     earlier &&
     Math.abs(earlier.height - height) < threshold &&
     Math.abs(earlier.top - rendered.top) < SNAP_EPSILON &&
-    Math.abs(earlier.bottom - rendered.bottom) < SNAP_EPSILON
+    Math.abs(earlier.bottom - rendered.bottom) < SNAP_EPSILON &&
+    prev.measured &&
+    followsPadding(prev.measured, measured)
   ) {
     return fresh(
       calculateSnappedSpacing(height, input.base, rendered, {
