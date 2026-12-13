@@ -67,8 +67,8 @@ export const ROW_VARIANTS = [
 ] as const
 export type RowVariant = (typeof ROW_VARIANTS)[number]
 
-/** `top` and `flat` are fixed block padding; `snap` snaps the top edge. */
-export type RowPad = 'top' | 'flat' | 'snap'
+/** `snap` snaps the top edge. `bottom-13` varies the text-bearing grid's end margin. */
+export type RowPad = 'top' | 'flat' | 'snap' | 'bottom-13'
 /** `inline` makes the Box inline-grid; `span` spans it over two grid rows. */
 export type RowParent = 'flex' | 'grid' | 'inline' | 'span'
 
@@ -89,8 +89,17 @@ function rowCases() {
     parent: RowParent,
     align: RowCase['align']
   ) => {
+    const pads: RowPad[] = ['top', 'flat', 'snap']
+    if (
+      variant === 'semantic-p' ||
+      variant === 'semantic-h3' ||
+      variant === 'separate-plain' ||
+      variant === 'nested'
+    ) {
+      pads.push('bottom-13')
+    }
     for (const lines of [1, 3] as const) {
-      for (const pad of ['top', 'flat', 'snap'] as const) {
+      for (const pad of pads) {
         for (const edge of ['ex', 'cap'] as const) {
           cases.push({
             id: [
@@ -132,6 +141,7 @@ const PAD: Record<RowPad, Record<string, unknown>> = {
   top: { snapping: 'none', block: [8, 6] },
   flat: { snapping: 'none', block: [0, 6] },
   snap: { snapping: 'height', snapEdge: 'top', block: [0, 0] },
+  'bottom-13': { snapping: 'none', block: [0, 13] },
 }
 
 /** Marks the outermost Box or Padder, which the row and geometry CSS size. */
@@ -147,7 +157,9 @@ export function rowSubject(row: RowCase): RowNode {
 
 function rowSubjectNode(row: RowCase): RowNode {
   const words = rowWords(row.lines === 1 ? ROW_WORDS_ONE : ROW_WORDS_MANY)
-  const box = { ...PAD[row.pad], inline: [8, 10] }
+  // Keep the outer Box identical to the flat control when varying its child.
+  const varyInner = row.variant === 'nested' && row.pad === 'bottom-13'
+  const box = { ...PAD[varyInner ? 'flat' : row.pad], inline: [8, 10] }
   // Padders always snap their height; `snap` leaves their padding at zero.
   const padder = {
     block: row.pad === 'top' ? [8, 6] : row.pad === 'flat' ? [0, 6] : [0, 0],
@@ -208,7 +220,7 @@ function rowSubjectNode(row: RowCase): RowNode {
         children: [
           {
             type: 'Box',
-            props: { snapping: 'none', block: [4, 2] },
+            props: { snapping: 'none', block: [4, varyInner ? 13 : 2] },
             children: words,
           },
         ],

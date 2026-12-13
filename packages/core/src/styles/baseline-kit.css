@@ -227,6 +227,17 @@
 }
 
 /*
+ * Column flow lets WebKit 27.2 propagate text baselines through nested
+ * grids (#50). These grids place their only content item explicitly.
+ * Plain Padders without a content host still need automatic rows.
+ */
+.bk-box:where(:not(.bk-box-semantic-host, .bk-box-separate-padder)),
+.bk-box__grid,
+.bk-pad:where(.bk-pad-hosted) {
+  grid-auto-flow: column;
+}
+
+/*
  * Box wraps text, so it also trims the headings and paragraphs placed
  * directly inside it. Padder is a general wrapper and leaves children alone.
  */
