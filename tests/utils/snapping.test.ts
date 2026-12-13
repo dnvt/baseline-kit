@@ -471,6 +471,32 @@ describe('nextSnap', () => {
     }
   })
 
+  it.each([9, 17])(
+    'snaps back after toggling to %ipx without an intermediate measurement',
+    (other) => {
+      // Each change lands with the previous correction. At 9px the host
+      // moves further than the padding, and at 17px it moves against it.
+      for (const mode of ['clamp', 'height'] as const) {
+        for (const snapEdge of ['bottom', 'top'] as const) {
+          const options = { ...input, mode, snapEdge }
+          const fresh = nextSnap(null, options, { height: 10, rendered: zero })!
+          let snap = nextSnap(fresh, options, {
+            height: 16,
+            rendered: fresh.padding,
+          })!
+          for (const content of [other, 10, other, 10]) {
+            const rendered = snap.padding
+            snap = nextSnap(snap, options, {
+              height: content + rendered.top + rendered.bottom,
+              rendered,
+            })!
+          }
+          expect(snap.padding).toEqual(fresh.padding)
+        }
+      }
+    }
+  )
+
   it('never bounces on a host with a height floor', () => {
     for (const mode of ['height', 'clamp'] as const) {
       for (let floor = 80; floor <= 120; floor += 0.5) {
